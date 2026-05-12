@@ -71,4 +71,45 @@ class Manager:
             )
         for tenant in tenants_in_apartment ] 
     
+    def get_debtors(self, apartment_key: str, month: int, year: int) -> List[Tenant]:
+        if apartment_key not in self.apartments:
+            return []
+
+        debtors = []
+        for tenant_key, tenant in self.tenants.items():
+            if tenant.apartment == apartment_key:
+                total_paid = sum(
+                    transfer.amount_pln 
+                    for transfer in self.transfers 
+                    if transfer.tenant == tenant_key  
+                    and transfer.settlement_year == year   
+                    and transfer.settlement_month == month    
+                    and transfer.type == "rent"               
+                )
+
+                if total_paid < tenant.rent_pln:
+                    debtors.append(tenant)
+
+        return debtors
+    def check_deposits(self) -> dict:
+        result = {}
+
+        for tenant_key, tenant in self.tenants.items():
+            paid_deposit = sum(
+                transfer.amount_pln 
+                for transfer in self.transfers 
+                if transfer.tenant == tenant_key 
+                and transfer.type == "deposit"
+            )
+            
+            result[tenant_key] = {
+                "tenant": tenant.name,
+                "expected_deposit_pln": tenant.deposit_pln,
+                "paid_deposit_pln": paid_deposit,
+                "is_correct": paid_deposit == tenant.deposit_pln
+            }
+
+        return result
+        
+    
     

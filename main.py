@@ -1,5 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
+import sys
 
 
 def print_section_header(title: str):
@@ -67,7 +68,23 @@ if __name__ == '__main__':
     parameters = Parameters()
     manager = Manager(parameters)
 
-    display_apartments(manager)
-    display_tenants(manager)
-    
-    print(f"\n{'=' * 70}\n")
+    if len(sys.argv) == 4:
+        apt_key = sys.argv[1]
+        year = int(sys.argv[2])
+        month = int(sys.argv[3])
+
+        print_section_header(f"ROZLICZENIE: {apt_key} - {month}/{year}")
+        
+        debtors = manager.get_debtors(apt_key, month, year)
+        
+        if not debtors:
+            print(f"\n✅ Wszystkie wpłaty dla {apt_key} w terminie. Brak dłużników.")
+        else:
+            print_subsection_header("Lista dłużników:")
+            for tenant in debtors:
+                print(f"      ❌ {tenant.name:<25} (Czynsz: {format_currency(tenant.rent_pln)})")
+        print(f"\n{'=' * 70}\n")
+    else:
+        display_apartments(manager)
+        display_tenants(manager)
+        print(f"\n{'=' * 70}\n")
